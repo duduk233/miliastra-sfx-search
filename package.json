@@ -1,12 +1,36 @@
 {
-  "name": "miliastra-sfx-search",
+  "name": "dsh-plugin-miliastra-sfx-search",
   "type": "module",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "engines": {"node": ">=22.18"},
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "build": "node scripts/build-ui.mjs",
     "test": "node --test tests/*.test.mjs",
-    "search": "node scripts/search.mjs"
+    "search": "node scripts/search.mjs",
+    "build:skill": "node scripts/build-skill.mjs",
+    "pack:tools": "node scripts/build-skill.mjs && npm pack --pack-destination .packages"
+  },
+  "description": "千星奇域音效搜索、按时长筛选和相似音效试听",
+  "main": "./dsh/index.mjs",
+  "files": [
+    "cordis.yml",
+    "skills",
+    "dsh"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": "^0.1.0-rc.6 || ^0.2.0-rc.1 || ^0.3.0-alpha.1"
+  },
+  "homepage": "https://audio.070077.xyz/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/duduk233/miliastra-sfx-search.git"
   }
 }

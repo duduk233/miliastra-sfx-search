@@ -5,3 +5,6 @@ node_modules/
 *.mp3
 .env*
 __pycache__/
+
+.packages/
+.wrangler/

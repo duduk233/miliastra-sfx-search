@@ -1,8 +1,26 @@
 # 千星音效台 · Miliastra SFX Search
 
-**[下载单文件试听页](https://github.com/duduk233/miliastra-sfx-search/releases/latest/download/miliastra-sfx-search.html)**　·　[版本记录](https://github.com/duduk233/miliastra-sfx-search/releases)
+**[打开在线音效台](https://audio.070077.xyz/) · [下载单文件试听页](https://github.com/duduk233/miliastra-sfx-search/releases/latest/download/miliastra-sfx-search.html)**　·　[版本记录](https://github.com/duduk233/miliastra-sfx-search/releases)
 
 搜千星奇域 7.3 的 2047 条音效，试听、找相似、复制编号。下载 HTML 后用浏览器打开即可，无需安装依赖或配置 API Key。
+
+## 在 DSH 或 Codex 中使用
+
+直接说「帮我找三条两秒以内的破盾音效，明亮一点，附上试听链接」，或「找几条和 50208 相似的按钮音」。宿主模型理解自然语言并调用本机搜索，网页仍使用关键词。无需额外的大模型 API。两种安装方式任选，分别使用两个宿主时可以各装一份。
+
+### DeepSeek Harness
+
+插件包名为 `dsh-plugin-miliastra-sfx-search`。在已安装 DSH 和 pnpm 的环境执行以下命令，然后重启对应 profile。Web 用户把 desktop 换成 web。
+
+```sh
+dsh plugin --profile desktop add https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.1.0/dsh-plugin-miliastra-sfx-search-1.1.0.tgz
+```
+
+插件同时注册 `miliastra_sfx_search` 工具和 `miliastra-sfx-search` 指引。示例参数为 `{"query":"破盾","prefer":["明亮"],"maxMs":2000,"limit":3}`。query 为关键词或编号，referenceId 可选作相似搜索，prefer 为偏好，maxMs 是整段时长上限。工具返回匹配词、编号、时长、音效台链接和试听直链。卸载命令为 `dsh plugin --profile desktop remove dsh-plugin-miliastra-sfx-search`。
+
+### 独立 Skill
+
+[下载 Skill 压缩包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.1.0/miliastra-sfx-search-skill.zip)，将解压出的 `miliastra-sfx-search` 目录放入 `~/.codex/skills/`，新开会话后可用 `$miliastra-sfx-search` 调用。也可直接复制本仓库 `skills/miliastra-sfx-search` 目录。需要 Node.js，两个包都内置相同的离线索引，不包含音频。在线试听依赖原项目，索引更新需安装新版包。
 
 ## 第一次使用
 
@@ -43,3 +61,6 @@ npm run search -- '{"referenceId":"50208","query":"按钮","adjustments":{"weigh
 ```
 
 浏览器打开生成的 `.dist/index.html`。源文件 `web/index.html` 是模板。核心接口在 `src/engine.ts`，使用 `createEngine(rows, extras)` 载入 `data/sound-v2.json` 和 `data/acoustic.json`。相似度综合听感、声学与名称标签，权重为 40%、25%、35%。支持 9 项相对调整，包含明亮度、厚重感、尖锐度、冲击力、弹性、密度、起音、尾音和时长。
+
+
+修改索引或搜索引擎后运行 `npm run build:skill` 更新插件与独立 Skill 共用的压缩数据和脚本。运行 `npm run pack:tools` 生成 DSH 安装包。网站由 Cloudflare Workers 静态资源托管，维护者部署前先运行 `npm run build`，只上传网页目录。自建部署请修改 wrangler.jsonc 中的项目名和域名。

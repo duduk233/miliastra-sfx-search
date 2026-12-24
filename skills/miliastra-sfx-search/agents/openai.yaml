@@ -1,0 +1,4 @@
+interface:
+  display_name: "千星音效台"
+  short_description: "搜索千星奇域已有音效，按场景、标签和时长挑选编号并提供试听链接"
+  default_prompt: "用 $miliastra-sfx-search 找三条两秒内的明亮破盾声，给出编号和试听链接。"

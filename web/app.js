@@ -271,3 +271,9 @@ for (const btn of document.querySelectorAll('.examples button')) {
 reference(ref);
 browse = true;
 render();
+// A shared link selects a catalog row but never starts playback.
+const linkedID = new URLSearchParams(location.search).get('id');
+if (ids.has(linkedID)) {
+  el('q').value = linkedID;
+  render();
+}
