@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { defineTool, ToolArgsError } from '@deepseek-ai/dsh-tools';
-import { find } from '../skills/miliastra-sfx-search/scripts/find.mjs';
+import { find, ready, catalog } from '../skills/miliastra-sfx-search/scripts/find.mjs';
 
 export const name = 'miliastra-sfx-search';
 export const inject = ['tools', 'skills'];
@@ -63,6 +63,7 @@ export function apply(ctx) {
     isConcurrencySafe: () => true,
     async execute(args) {
       try {
+        await ready();
         if (args.ids !== undefined) {
           if (
             !args.ids.length ||
@@ -76,7 +77,7 @@ export function apply(ctx) {
             if (s?.id !== id) throw Error('未知音效 ' + id);
             return s;
           });
-          return { catalog: '7.3', total: hits.length, hits };
+          return { catalog, total: hits.length, hits };
         }
         return find(args);
       } catch (e) {

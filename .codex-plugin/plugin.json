@@ -1,6 +1,6 @@
 {
   "name": "miliastra-sfx-search",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "离线检索千星奇域音效，查找相似素材和在线试听链接。",
   "author": {"name": "duduk233"},
   "skills": "./skills/",

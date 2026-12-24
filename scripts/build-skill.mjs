@@ -13,6 +13,7 @@ const data = ['sound-v2', 'acoustic'].map((name) =>
   JSON.parse(readFileSync('data/' + name + '.json', 'utf8'))
 );
 mkdirSync(path + '/assets', { recursive: true });
+cpSync('data/game-version.txt', path + '/assets/game-version.txt');
 writeFileSync(path + '/assets/catalog.json.gz', gzipSync(JSON.stringify(data), { level: 9 }));
 mkdirSync(target, { recursive: true });
 for (const file of ['agents', 'scripts', 'assets', 'SKILL.md'])

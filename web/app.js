@@ -1,3 +1,4 @@
+document.querySelector('#guide .step').textContent = 'MILIASTRA　/　' + game + ' · ' + rows.length + ' 条';
 const engine = createEngine(rows, extras);
 const el = (id) => document.getElementById(id);
 const make = (tag, text, cls = '') => {

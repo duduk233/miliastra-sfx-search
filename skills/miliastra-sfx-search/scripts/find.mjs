@@ -3,10 +3,38 @@ import { gunzipSync } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import { createEngine } from './engine.mjs';
 
-function loadCatalog() {
+import { refresh } from './update.mjs';
+import { refreshMs } from './catalog.mjs';
+
+function bundled() {
   const file = new URL('../assets/catalog.json.gz', import.meta.url);
   const [rows, extras] = JSON.parse(gunzipSync(readFileSync(file)).toString('utf8'));
-  return createEngine(rows, extras);
+  return {
+    rows,
+    extras,
+    game: readFileSync(new URL('../assets/game-version.txt', import.meta.url), 'utf8').trim(),
+  };
+}
+function install({ rows, extras, game }) {
+  engine = createEngine(rows, extras);
+  catalog = game;
+}
+let pending,
+  nextCheck = 0;
+export let catalog;
+export async function ready() {
+  if (process.env.MILIASTRA_SFX_OFFLINE === '1' || Date.now() < nextCheck) return;
+  pending ??= refresh(bundled)
+    .then((data) => {
+      install(data);
+      const expires = data.checked + refreshMs;
+      nextCheck =
+        data.sha256 && Number.isFinite(expires) && expires > Date.now() ? expires : Date.now() + 60000;
+    })
+    .finally(() => {
+      pending = undefined;
+    });
+  await pending;
 }
 let engine;
 export function find({ query = '', referenceId, prefer = [], maxMs, limit = 5 } = {}) {
@@ -21,7 +49,7 @@ export function find({ query = '', referenceId, prefer = [], maxMs, limit = 5 } 
   if (!query.trim() && !referenceId) throw Error('请填写 query 或 referenceId');
   if (!Number.isInteger(limit) || limit < 1 || limit > 20) throw Error('limit 必须为 1–20 的整数');
   if (maxMs !== undefined && (!Number.isFinite(maxMs) || maxMs <= 0)) throw Error('maxMs 应为正数');
-  engine ??= loadCatalog();
+  if (!engine) install(bundled());
   const { expanded, hits } = engine.search({ query, referenceId, limit: Infinity });
   const preferences = [...new Set(prefer.map((x) => x.trim()))];
   const ranked = hits
@@ -47,7 +75,7 @@ export function find({ query = '', referenceId, prefer = [], maxMs, limit = 5 } 
     })
     .sort((a, b) => a.score - b.score);
   const result = {
-    catalog: '7.3',
+    catalog,
     expanded,
     total: ranked.length,
     hits: ranked.slice(0, limit).map(({ score, ...hit }) => hit),
@@ -62,7 +90,9 @@ export function find({ query = '', referenceId, prefer = [], maxMs, limit = 5 } 
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    console.log(JSON.stringify(find(JSON.parse(process.argv[2] || '{}')), null, 2));
+    const args = JSON.parse(process.argv[2] || '{}');
+    await ready();
+    console.log(JSON.stringify(find(args), null, 2));
   } catch (e) {
     console.error(e.message);
     process.exitCode = 1;

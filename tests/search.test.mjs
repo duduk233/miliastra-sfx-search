@@ -7,9 +7,9 @@ const rows = require('../data/sound-v2.json');
 const extras = require('../data/acoustic.json');
 const { search, describe } = createEngine(rows, extras);
 test('all source IDs and normalized features', () => {
-  assert.equal(rows.length, 2047);
-  assert.equal(new Set(rows.map((r) => r.id)).size, 2047);
-  assert.equal(Object.keys(extras).length, 2047);
+  assert.ok(rows.length >= 2047);
+  assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
+  assert.equal(Object.keys(extras).length, rows.length);
   for (const { id } of rows) {
     const { values, extra, acoustic } = describe(id);
     assert.equal(extra.envelope.length, 64);

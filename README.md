@@ -16,7 +16,7 @@
 dsh plugin --profile desktop add dsh-plugin-miliastra-sfx-search@latest
 ```
 
-[npm 包主页](https://www.npmjs.com/package/dsh-plugin-miliastra-sfx-search) · [GitHub 备用安装包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.3.0/dsh-plugin-miliastra-sfx-search-1.3.0.tgz)
+[npm 包主页](https://www.npmjs.com/package/dsh-plugin-miliastra-sfx-search) · [GitHub 备用安装包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.3.1/dsh-plugin-miliastra-sfx-search-1.3.1.tgz)
 
 请使用桌面应用附带的 CLI。如果全局 dsh 提示 desktop 由 Electron 管理，macOS 上可将命令开头的 `dsh` 换成 `"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"`。支持会话界面的版本会在回复下方显示音频控件，点击后才加载 MP3。可复制编号或点编号进入音效台。无卡片的宿主仍可使用返回的链接。
 
@@ -35,7 +35,7 @@ codex plugin add miliastra-sfx-search@miliastra-sfx
 
 ### 独立 Skill
 
-[下载 Skill 压缩包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.3.0/miliastra-sfx-search-skill.zip)，将解压出的 `miliastra-sfx-search` 目录放入 `~/.codex/skills/`，新开会话后可用 `$miliastra-sfx-search` 调用。也可直接复制本仓库 `skills/miliastra-sfx-search` 目录。需要 Node.js，两个包都内置相同的离线索引，不包含音频。在线试听使用 oss.070077.xyz，索引更新需安装新版包。
+[下载 Skill 压缩包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.3.1/miliastra-sfx-search-skill.zip)，将解压出的 `miliastra-sfx-search` 目录放入 `~/.codex/skills/`，新开会话后可用 `$miliastra-sfx-search` 调用。也可直接复制本仓库 `skills/miliastra-sfx-search` 目录。需要 Node.js，两个包都内置相同的离线索引，不包含音频。在线试听使用 oss.070077.xyz，从 1.3.1 起，索引可独立更新。
 
 [给 ugc-tool 维护者的中文标注合并指南](docs/ugc-tool.md)
 
@@ -81,7 +81,25 @@ npm run search -- '{"query":"挥剑","limit":5}'
 npm run search -- '{"referenceId":"50208","query":"按钮","adjustments":{"weight":15,"tail":-10},"limit":5}'
 ```
 
-浏览器打开生成的 `.dist/index.html`。源文件 `web/index.html` 是模板。核心接口在 `src/engine.ts`，使用 `createEngine(rows, extras)` 载入 `data/sound-v2.json` 和 `data/acoustic.json`。相似度综合听感、声学与名称标签，权重为 40%、25%、35%。支持 9 项相对调整，包含明亮度、厚重感、尖锐度、冲击力、弹性、密度、起音、尾音和时长。
+浏览器打开生成的 `.packages/miliastra-sfx-search.html`，或运行 `wrangler dev` 预览在线版。源文件 `web/index.html` 是模板。核心接口在 `src/engine.ts`，使用 `createEngine(rows, extras)` 载入 `data/sound-v2.json` 和 `data/acoustic.json`。相似度综合听感、声学与名称标签，权重为 40%、25%、35%。支持 9 项相对调整，包含明亮度、厚重感、尖锐度、冲击力、弹性、密度、起音、尾音和时长。
 
 
-修改索引或搜索引擎后运行 `npm run build:skill` 更新插件与独立 Skill 共用的压缩数据和脚本。运行 `npm run pack:tools` 生成 DSH 安装包。网站由 Cloudflare Workers 静态资源托管，维护者部署前先运行 `npm run build`，只上传网页目录。自建部署请修改 wrangler.jsonc 中的项目名和域名。
+## 更新索引
+
+在线音效台、DSH 和独立 Skill 从 [OSS 版本清单](https://oss.070077.xyz/audio/catalog-v1.json) 获取游戏版本、条数及 SHA-256。浏览器通过同域 Worker 获取数据，DSH 和 Skill 直接访问 OSS。每次打开在线页面或调用工具时，如果缓存已满 6 小时，就检查清单。长时间打开的网页需刷新。只下载有变化的合并索引，校验完才替换缓存。搜索词不随请求发送。
+
+浏览器使用 Cache Storage，Node.js 在 `$XDG_CACHE_HOME/miliastra-sfx-search`（默认 `~/.cache/miliastra-sfx-search`）缓存。更新失败会继续用已验证缓存或发布时快照。设置 `MILIASTRA_SFX_OFFLINE=1` 可让插件和 Skill 仅用内置快照。单文件 HTML 始终使用构建时快照。
+
+第三方工具也可直接读取 [原始标签](https://oss.070077.xyz/audio/sound-v2.json) 和 [声学特征](https://oss.070077.xyz/audio/acoustic.json)。这两个固定地址可能有 CDN 延迟。需要数据一致时，请读取清单后取同目录的 `catalog-<sha256>.json`，校验响应正文的 SHA-256，再将 JSON 解析为 `[rows, extras]`。浏览器跨域使用时请通过自有后端转发。
+
+### 维护者发布数据
+
+更新 `data/sound-v2.json`、`data/acoustic.json` 和 `data/game-version.txt` 后，先运行 `npm run catalog:build` 验证和打包。配置有目标桶写权限的 Wrangler，设置环境变量 `R2_BUCKET` 后执行以下命令。
+
+```sh
+npm run catalog:publish
+```
+
+脚本先上传按摘要命名的完整数据和两个固定地址文件，最后更新清单。更新兼容数据无需发 npm 包或部署网站。保留旧摘要文件，避免仍缓存旧清单的客户端拉取失败。回滚时从已知良好的数据版本重新发布清单和数据。
+
+更新仓库内的离线快照或搜索引擎后，运行 `npm run build:skill` 并提交生成文件，再运行 `npm test`。运行 `npm run pack:tools` 生成 DSH 安装包。网站部署执行 `npm run build` 和 `wrangler deploy`。自建部署请调整 wrangler.jsonc、web/worker.js 及共享加载器中的域名。
