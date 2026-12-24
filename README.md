@@ -13,8 +13,10 @@
 插件包名为 `dsh-plugin-miliastra-sfx-search`。在已安装 DSH 和 pnpm 的环境执行以下命令，然后重启对应 profile。Web 用户把 desktop 换成 web。
 
 ```sh
-dsh plugin --profile desktop add https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.2.0/dsh-plugin-miliastra-sfx-search-1.2.0.tgz
+dsh plugin --profile desktop add dsh-plugin-miliastra-sfx-search
 ```
+
+[npm 包主页](https://www.npmjs.com/package/dsh-plugin-miliastra-sfx-search) · [GitHub 备用安装包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.2.0/dsh-plugin-miliastra-sfx-search-1.2.0.tgz)
 
 请使用桌面应用附带的 CLI。如果全局 dsh 提示 desktop 由 Electron 管理，macOS 上可将命令开头的 `dsh` 换成 `"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"`。支持会话界面的版本会在回复下方显示音频控件，点击后才加载 MP3。可复制编号或点编号进入音效台。无卡片的宿主仍可使用返回的链接。
 
