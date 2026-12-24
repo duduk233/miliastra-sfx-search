@@ -35,6 +35,8 @@ codex plugin add miliastra-sfx-search@miliastra-sfx
 
 [下载 Skill 压缩包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.2.0/miliastra-sfx-search-skill.zip)，将解压出的 `miliastra-sfx-search` 目录放入 `~/.codex/skills/`，新开会话后可用 `$miliastra-sfx-search` 调用。也可直接复制本仓库 `skills/miliastra-sfx-search` 目录。需要 Node.js，两个包都内置相同的离线索引，不包含音频。在线试听使用 oss.070077.xyz，索引更新需安装新版包。
 
+[给 ugc-tool 维护者的中文标注合并指南](docs/ugc-tool.md)
+
 ## 搜索范围
 
 这里专注千星奇域的现有音效，提供拟声、情绪、风格、用途、音色等标签及相似搜索。若要同时查特效和背景音乐，参见 [原作者的多素材 DSH 插件](https://github.com/xiaomoL444/ugc-asset-search-dsh-plugin) 和 [Codex 分发仓库](https://github.com/xiaomoL444/ugc-asset-search-codex-skill)。两者的工具名与本项目不同。

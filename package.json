@@ -1,8 +1,7 @@
 {
   "name": "dsh-plugin-miliastra-sfx-search",
   "type": "module",
-  "version": "1.2.0",
-  "private": true,
+  "version": "1.2.1",
   "engines": {
     "node": ">=22.18"
   },
@@ -44,5 +43,18 @@
   "exports": {
     ".": "./dsh/index.mjs",
     "./client": "./dsh/client.js"
-  }
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "miliastra",
+    "sound-effects",
+    "千星奇域",
+    "音效"
+  ]
 }
