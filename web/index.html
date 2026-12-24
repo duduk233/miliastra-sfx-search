@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>千星音效台 · Miliastra</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4ef;color:#172e29;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:26px 4%}header,.line,.row,footer,.control{display:flex;align-items:center;gap:12px}
+header,.line{justify-content:space-between}header{padding-bottom:22px}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:1px}h2{font-size:18px}
+small,.note,output{font-size:13px;color:#566b63}b,output,small{font-variant-numeric:tabular-nums}em{font:600 12px monospace;letter-spacing:2px;color:#267462}
+button,input{font:inherit;color:inherit}button,.folder{border:1px solid #cbd6ce;border-radius:10px;padding:7px 12px;background:transparent;cursor:pointer;white-space:nowrap}
+button:hover,.folder:hover{background:#e1eee6}button:focus-visible,input:focus-visible{outline:3px solid #f2a13e}
+.layout{display:grid;grid-template-columns:36% 1fr;align-items:start;gap:24px}
+aside,section{border:1px solid #dce1d9;border-radius:20px;background:white;overflow:hidden}
+aside{position:sticky;top:12px}.hero{background:#143f37;color:white;padding:22px}.hero small{color:#b5d7cb}.hero h2{margin:9px 0;overflow-wrap:anywhere}
+.play{border:none;background:#d1f492;color:#173e35;width:42px;height:42px;border-radius:50%;flex-shrink:0;padding:0}
+.play:hover,.play.active{background:#b8e069}.wave{height:56px;display:flex;align-items:center;gap:2px;margin:14px 0}
+.wave i{flex:1;background:#bcec88;border-radius:2px}.inside{padding:18px 22px}.control{gap:6px;font-size:14px;margin:12px 0}
+.control span{min-width:46px}.control span:nth-of-type(2){text-align:right}.control input{accent-color:#21735c;min-width:0;width:100%;height:18px;cursor:pointer}
+output{min-width:34px;text-align:right}.changed{color:#096a4b;font-weight:700}.search{display:flex;gap:8px;margin-bottom:14px}
+input[type=search]{flex:1;min-width:0;border:1px solid #cbd6ce;border-radius:10px;background:#fff;padding:12px}
+#scope{background:#174f42;color:#fff;border:0}.row{border-top:1px solid #e3e9e3;padding:17px 21px}.info{flex:1;min-width:0;overflow-wrap:anywhere}
+.info p{font-size:14px;margin:4px 0}.info small{display:block}.row .play{background:#e6f2e9}.row .active{background:#bbec76}
+#more{margin:14px auto;display:block}#more[hidden]{display:none}footer{position:sticky;bottom:0;background:#f3f4ef;padding:12px 0;z-index:2}
+audio{width:min(50%,420px);height:38px}#now{font-size:14px;flex:1}#reset{padding:4px 10px}
+@media(max-width:800px){.layout{display:block}aside{position:static;margin-bottom:16px}.row{padding:14px 10px;gap:8px}.row button{font-size:13px}.hero,.inside{padding:16px}.folder{font-size:12px}.control{margin:9px 0}main{padding:16px 3%}h1{font-size:21px}header{gap:5px}footer{flex-wrap:wrap}}
+[hidden]{display:none!important}
+nav,.examples,.source{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav{margin:0 0 16px}nav button{border-radius:24px;font-weight:600}
+nav button[aria-pressed=true]{color:white;background:#174f42;border-color:#174f42}
+.top{margin-bottom:16px}.top .search{margin-bottom:9px}
+.examples button,.source button{font-size:13px;padding:4px 10px;background:white}
+.examples button:hover{background:#d7ebd9}
+#guide h2{margin:0 0 15px}#guide p{margin:14px 0;font-size:14px}
+#guide .hero{padding:25px}#guide .hero p{margin:10px 0 0;color:#c0e3d9}
+.step{font-size:12px;letter-spacing:2px;color:#c8ef91}
+#context{font-size:14px;color:#25614e;margin:8px 0 0;overflow-wrap:anywhere}
+#context:empty{display:none}#clearAll{color:#175b46;font-size:14px}
+#list .row small{margin-top:3px}#list .tags{color:#25715e}
+#back{margin-left:auto;font-size:14px}.folder{position:relative;overflow:hidden}
+.folder input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.folder:focus-within{outline:2px solid #174f42}header{flex-wrap:wrap}
+@media(max-width:800px){#guide{display:none}.source{gap:4px}nav{gap:5px}nav button{padding:6px 10px;font-size:14px}#back{margin-left:0}aside{position:static}.info b{font-size:14px}.examples{gap:5px}#now{font-size:12px;overflow-wrap:anywhere}}
+.row .copy{padding:2px 6px;border-radius:5px;font-size:12px;margin:5px 7px 0 0;color:#236554}
+.row .info small:last-child{display:inline;line-height:1.8}
+</style>
+<main>
+<header><div><em>MILIASTRA / SFX</em><h1>千星音效台</h1></div><div class="source"><label class="folder"><span id="source">选择本地 MP3 目录</span><input id="folder" type="file" webkitdirectory multiple></label><button id="online" hidden>切回在线</button></div></header>
+<nav><button id="browse">全部音效</button><button id="similar">找相似</button><button id="back" hidden>上个参照</button></nav>
+<div class="top">
+<div class="search"><input id="q" type="search" placeholder="搜名称、编号或标签，如 破盾、50208" aria-label="筛选音效"><button id="clearAll">清空筛选</button></div>
+<div class="examples"><button>按钮</button><button>开宝箱</button><button>挥剑</button><button>破盾</button><button>情绪:紧张 心跳</button><button>拟声:咻 弓箭</button></div>
+<p id="context" role="status"></p></div>
+
+<div class="layout"><aside id="guide"><div class="hero"><b class="step">MILIASTRA　/　7.3</b><h2>从一个声音开始</h2><p>搜关键词，点 ▶ 试听。找到接近的声音后，点「找相似」比较其他候选。</p></div><div class="inside"><h2>怎样搜得更准？</h2><p>空格表示同时满足，例如「按钮 清脆」。用减号排除不想要的词，例如「脚步 -金属」。</p><p>用「材质:金属」「用途:破盾」限制搜索范围。也可按声源、动作、拟声、情绪、听感或风格筛选。</p><p class="note">搜索在本地完成。在线试听需联网，选择本地目录后仅使用目录中的编号 MP3 文件。</p></div></aside>
+<aside id="panel" hidden>
+<div class="hero"><div class="line"><small id="ref"></small><div id="listen"></div></div>
+<h2 id="name"></h2><p id="desc"></p><div class="wave" id="wave"></div><small id="metrics"></small></div>
+<div class="inside"><div class="line"><h2>调整听感</h2><button id="reset">复位</button></div>
+<div id="controls"></div><p class="note">滑杆只筛选已有音效，不会修改原声。数字是目标变化量，结果按方向筛选、按接近程度排序。</p></div>
+</aside>
+<div>
+
+<section><div class="inside line"><h2 id="title"></h2><small id="count"></small></div><div id="list"></div><button id="more">显示更多</button></section>
+</div></div>
+<footer><audio controls preload="none"></audio><span id="now">输入关键词，点 ▶ 试听，选「找相似」比较候选。</span></footer>
+</main>
+<script type="module">/*APP*/</script>
+</html>
