@@ -46,7 +46,7 @@ function playButton(s) {
     }
     audio.src = local
       ? (blob = URL.createObjectURL(local.get(s.id)))
-      : 'https://oss.xiaomol444.xyz/ugc-tool-data/SoundEffectPlayer/audio/' + s.id + '.mp3';
+      : 'https://oss.070077.xyz/audio/' + s.id + '.mp3';
     el('now').textContent = s.id + ' · ' + s.name;
     audio.play().catch((err) => {
       if (err.name !== 'AbortError' && current === s.id)

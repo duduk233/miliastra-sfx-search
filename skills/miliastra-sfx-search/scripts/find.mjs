@@ -36,7 +36,7 @@ export function find({ query = '', referenceId, prefer = [], maxMs, limit = 5 } 
         tags: [...new Set([...s.tags.onomatopoeia, ...s.tags.timbre, ...s.tags.uses])],
         matched: preferences.filter((x) => text.includes(x)),
         page: 'https://audio.070077.xyz/?id=' + s.id,
-        preview: 'https://oss.xiaomol444.xyz/ugc-tool-data/SoundEffectPlayer/audio/' + s.id + '.mp3',
+        preview: 'https://oss.070077.xyz/audio/' + s.id + '.mp3',
       };
     })
     .sort((a, b) => b.matched.length - a.matched.length);

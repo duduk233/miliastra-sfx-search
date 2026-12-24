@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-miliastra-sfx-search",
   "type": "module",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "engines": {
     "node": ">=22.18"
@@ -23,6 +23,14 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
     }
   },
   "peerDependencies": {
@@ -32,5 +40,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/duduk233/miliastra-sfx-search.git"
+  },
+  "exports": {
+    ".": "./dsh/index.mjs",
+    "./client": "./dsh/client.js"
   }
 }

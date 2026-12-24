@@ -6,21 +6,38 @@
 
 ## 在 DSH 或 Codex 中使用
 
-直接说「帮我找三条两秒以内的破盾音效，明亮一点，附上试听链接」，或「找几条和 50208 相似的按钮音」。宿主模型理解自然语言并调用本机搜索，网页仍使用关键词。无需额外的大模型 API。两种安装方式任选，分别使用两个宿主时可以各装一份。
+直接说「帮我找三条两秒以内的破盾音效，明亮一点，附上试听链接」，或「找几条和 50208 相似的按钮音」。宿主模型理解自然语言并调用本机搜索，网页仍使用关键词。无需额外的大模型 API。DSH 选插件，Codex 在市场和独立 Skill 两种方式中选一种即可。
 
 ### DeepSeek Harness
 
 插件包名为 `dsh-plugin-miliastra-sfx-search`。在已安装 DSH 和 pnpm 的环境执行以下命令，然后重启对应 profile。Web 用户把 desktop 换成 web。
 
 ```sh
-dsh plugin --profile desktop add https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.1.0/dsh-plugin-miliastra-sfx-search-1.1.0.tgz
+dsh plugin --profile desktop add https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.2.0/dsh-plugin-miliastra-sfx-search-1.2.0.tgz
 ```
+
+请使用桌面应用附带的 CLI。如果全局 dsh 提示 desktop 由 Electron 管理，macOS 上可将命令开头的 `dsh` 换成 `"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"`。支持会话界面的版本会在回复下方显示音频控件，点击后才加载 MP3。可复制编号或点编号进入音效台。无卡片的宿主仍可使用返回的链接。
 
 插件同时注册 `miliastra_sfx_search` 工具和 `miliastra-sfx-search` 指引。示例参数为 `{"query":"破盾","prefer":["明亮"],"maxMs":2000,"limit":3}`。query 为关键词或编号，referenceId 可选作相似搜索，prefer 为偏好，maxMs 是整段时长上限。工具返回匹配词、编号、时长、音效台链接和试听直链。卸载命令为 `dsh plugin --profile desktop remove dsh-plugin-miliastra-sfx-search`。
 
+DSH 多轮筛选可先传 `previewOnly: true`，最后只传 `{"ids":["40196","50208"]}` 展示所选顺序。卡片只保留本轮最后一次非空展示，不会自动播放。
+
+### Codex 自定义插件市场
+
+```sh
+codex plugin marketplace add duduk233/miliastra-sfx-search
+codex plugin add miliastra-sfx-search@miliastra-sfx
+```
+
+重新打开 Codex 后，使用 `$miliastra-sfx-search` 或描述选音需求。此仓库提供自定义市场入口，不代表已上架官方目录。Codex 使用本地搜索脚本和音效台链接，内联播放器是 DSH 客户端功能。
+
 ### 独立 Skill
 
-[下载 Skill 压缩包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.1.0/miliastra-sfx-search-skill.zip)，将解压出的 `miliastra-sfx-search` 目录放入 `~/.codex/skills/`，新开会话后可用 `$miliastra-sfx-search` 调用。也可直接复制本仓库 `skills/miliastra-sfx-search` 目录。需要 Node.js，两个包都内置相同的离线索引，不包含音频。在线试听依赖原项目，索引更新需安装新版包。
+[下载 Skill 压缩包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.2.0/miliastra-sfx-search-skill.zip)，将解压出的 `miliastra-sfx-search` 目录放入 `~/.codex/skills/`，新开会话后可用 `$miliastra-sfx-search` 调用。也可直接复制本仓库 `skills/miliastra-sfx-search` 目录。需要 Node.js，两个包都内置相同的离线索引，不包含音频。在线试听使用 oss.070077.xyz，索引更新需安装新版包。
+
+## 搜索范围
+
+这里专注千星奇域的现有音效，提供拟声、情绪、风格、用途、音色等标签及相似搜索。若要同时查特效和背景音乐，参见 [原作者的多素材 DSH 插件](https://github.com/xiaomoL444/ugc-asset-search-dsh-plugin) 和 [Codex 分发仓库](https://github.com/xiaomoL444/ugc-asset-search-codex-skill)。两者的工具名与本项目不同。
 
 ## 第一次使用
 
@@ -45,9 +62,9 @@ dsh plugin --profile desktop add https://github.com/duduk233/miliastra-sfx-searc
 
 ## 音源与数据
 
-搜索在本地运行。在线模式下，点击播放会向上游的 `oss.xiaomol444.xyz` 请求对应的 MP3，网络和上游可用性会影响播放。可选择自己的本地目录，文件按编号命名，例如 `50208.mp3`。本地模式不上传文件，缺少文件会提示，可点「切回在线」。部分移动浏览器不支持目录选择。
+搜索在本地运行。在线模式下，点击播放会向本站音源 `oss.070077.xyz/audio/<id>.mp3` 请求对应的 MP3，网络和音源可用性会影响播放。可选择自己的本地目录，文件按编号命名，例如 `50208.mp3`。本地模式不上传文件，缺少文件会提示，可点「切回在线」。部分移动浏览器不支持目录选择。
 
-本项目为非官方独立检索工具。目录编号、名称和在线试听来源于 [xiaomoL444/ugc-tool](https://github.com/xiaomoL444/ugc-tool) 的 SoundEffectPlayer。仓库与发布文件均不含原始音频，不授予原始素材的使用或再分发权限。声学指标由波形分析得到，听感关键词与建议用途结合模型听辨和规则生成。2022 条按全段听辨，25 条较长素材抽听首中尾。标注可能有误，欢迎在 [Issues](https://github.com/duduk233/miliastra-sfx-search/issues) 附上编号和实际听感。
+本项目为非官方独立检索工具。目录编号、名称及原始素材来自 [xiaomoL444/ugc-tool](https://github.com/xiaomoL444/ugc-tool) 的 SoundEffectPlayer。仓库与发布文件均不含原始音频，不授予原始素材的使用或再分发权限。声学指标由波形分析得到，听感关键词与建议用途结合模型听辨和规则生成。2022 条按全段听辨，25 条较长素材抽听首中尾。标注可能有误，欢迎在 [Issues](https://github.com/duduk233/miliastra-sfx-search/issues) 附上编号和实际听感。
 
 ## 本地开发
 

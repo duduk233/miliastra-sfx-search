@@ -18,13 +18,19 @@ export function apply(ctx) {
     description:
       description + ' 从自然语言提取少量必需关键词放入 query，偏好放入 prefer。返回编号、时长和试听链接。',
     parameters: {
+      ids: {
+        type: 'array',
+        items: { type: 'string' },
+        description: '按顺序展示最终选择的编号，1–20 条。单独使用，不传其他检索参数。',
+      },
+      previewOnly: { type: 'boolean', description: '多轮筛选中的中间查询设为 true，不绘制试听卡片。' },
       query: {
         type: 'string',
         description: '中文关键词、用途或精确编号。空格表示同时匹配，减号排除。例：脚步 -金属',
       },
       referenceId: {
         type: 'string',
-        description: '按编号查找相似音效，排除参照本身。与 query 至少提供一项。',
+        description: '按编号查找相似音效，排除参照本身。搜索时与 query 至少提供一项。',
       },
       prefer: {
         type: 'array',
@@ -36,11 +42,37 @@ export function apply(ctx) {
     },
     output: {
       schema: { type: 'json' },
+      presentationMeta(args, value) {
+        if (args.previewOnly || !value.hits.length) return null;
+        return {
+          miliastraSfx: value.hits.map(({ id, name, durationMs, summary }) => ({
+            id,
+            name,
+            durationMs,
+            summary,
+          })),
+        };
+      },
       render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }],
     },
     isConcurrencySafe: () => true,
     async execute(args) {
       try {
+        if (args.ids !== undefined) {
+          if (
+            !args.ids.length ||
+            args.ids.length > 20 ||
+            args.ids.some((id) => !/^\d{5}$/.test(id)) ||
+            Object.keys(args).some((k) => !['ids', 'previewOnly'].includes(k))
+          )
+            throw Error('请单独提交 1–20 个有效音效编号');
+          const hits = [...new Set(args.ids)].map((id) => {
+            const s = find({ query: id, limit: 1 }).hits[0];
+            if (s?.id !== id) throw Error('未知音效 ' + id);
+            return s;
+          });
+          return { catalog: '7.3', total: hits.length, hits };
+        }
         return find(args);
       } catch (e) {
         throw new ToolArgsError([e.message]);

@@ -1,0 +1,14 @@
+{
+  "name": "miliastra-sfx-search",
+  "version": "1.2.0",
+  "description": "离线检索千星奇域音效，查找相似素材和在线试听链接。",
+  "author": {"name": "duduk233"},
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "千星音效台",
+    "shortDescription": "按用途、时长和听感查找千星奇域音效",
+    "category": "Creativity",
+    "websiteURL": "https://audio.070077.xyz/",
+    "defaultPrompt": ["找三条两秒以内的破盾音效，优先明亮，给出编号和试听链接。"]
+  }
+}

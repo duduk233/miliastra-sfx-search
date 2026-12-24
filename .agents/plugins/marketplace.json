@@ -1,0 +1,11 @@
+{
+  "name": "miliastra-sfx",
+  "interface": {"displayName": "千星音效台"},
+  "plugins": [{
+    "name": "miliastra-sfx-search",
+    "source": {"source":"local","path":"./"},
+    "policy": {"installation":"AVAILABLE","authentication":"ON_INSTALL"},
+    "category": "Creativity",
+    "interface": {"displayName":"千星音效台","shortDescription":"检索千星奇域音效、编号和试听链接"}
+  }]
+}
