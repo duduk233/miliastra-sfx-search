@@ -1,0 +1,52 @@
+name: Publish to npm
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Test the package without publishing
+        type: boolean
+        default: true
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: miliastra-npm
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'duduk233/miliastra-sfx-search' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check package and tag
+        run: |
+          test "$(node -p "require('./package.json').name")" = dsh-plugin-miliastra-sfx-search
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+          fi
+          node --version
+          npm --version
+      - name: Test sources and bundled catalog
+        run: |
+          npm test
+          npm run build:skill
+          npm test
+          npm pack --dry-run
+      - name: Publish with GitHub OIDC
+        if: github.event_name == 'push' || inputs.dry_run == false
+        run: npm publish --access public --provenance
