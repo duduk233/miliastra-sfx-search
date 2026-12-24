@@ -27,3 +27,21 @@ test('skill handles duration, preferences, exclusions and links', () => {
   assert.throws(() => find({ referenceId: 'missing' }));
   assert.throws(() => find({}));
 });
+test('soft preferences keep similar buttons ahead of unrelated heavy sounds', () => {
+  const result = find({ referenceId: '50208', prefer: ['厚重'], limit: 3 });
+  assert.deepEqual(
+    result.hits.map((x) => x.id),
+    ['50210', '50209', '50211']
+  );
+});
+test('duration-only misses explain the limit without silently relaxing it', () => {
+  const result = find({ query: '破盾', maxMs: 1000 });
+  assert.deepEqual(result.hits, []);
+  assert.deepEqual(result.durationFilter, { before: 10, shortestMs: 1032, maxMs: 1000 });
+  assert.equal(find({ query: '不存在的音效', maxMs: 1000 }).durationFilter, undefined);
+});
+test('everyday search terms expand without touching explicit facets or exclusions', () => {
+  for (const query of ['开门 金属', '关门', '足音']) assert.ok(find({ query }).total);
+  for (const query of ['金属撞击', '金属 撞击']) assert.equal(find({ query }).hits[0].id, '51054');
+  assert.equal(find({ query: '动作:撞击 金属 -足音' }).expanded, '动作:撞击 金属 -足音');
+});

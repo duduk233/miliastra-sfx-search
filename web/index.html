@@ -43,6 +43,9 @@ nav button[aria-pressed=true]{color:white;background:#174f42;border-color:#174f4
 @media(max-width:800px){#guide{display:none}.source{gap:4px}nav{gap:5px}nav button{padding:6px 10px;font-size:14px}#back{margin-left:0}aside{position:static}.info b{font-size:14px}.examples{gap:5px}#now{font-size:12px;overflow-wrap:anywhere}}
 .row .copy{padding:2px 6px;border-radius:5px;font-size:12px;margin:5px 7px 0 0;color:#236554}
 .row .info small:last-child{display:inline;line-height:1.8}
+#tuning summary{cursor:pointer;color:#174f42;font-weight:600}
+#tuning[open] summary{margin-bottom:12px}
+@media(max-width:800px){#panel .hero,#tuning{padding:10px 14px}#panel .wave{display:none}#panel h2{margin:4px 0;font-size:16px}#desc{margin:4px 0;font-size:13px}#panel{margin-bottom:10px}}
 </style>
 <main>
 <header><div><em>MILIASTRA / SFX</em><h1>千星音效台</h1></div><div class="source"><label class="folder"><span id="source">选择本地 MP3 目录</span><input id="folder" type="file" webkitdirectory multiple></label><button id="online" hidden>切回在线</button></div></header>
@@ -56,8 +59,8 @@ nav button[aria-pressed=true]{color:white;background:#174f42;border-color:#174f4
 <aside id="panel" hidden>
 <div class="hero"><div class="line"><small id="ref"></small><div id="listen"></div></div>
 <h2 id="name"></h2><p id="desc"></p><div class="wave" id="wave"></div><small id="metrics"></small></div>
-<div class="inside"><div class="line"><h2>调整听感</h2><button id="reset">复位</button></div>
-<div id="controls"></div><p class="note">滑杆只筛选已有音效，不会修改原声。数字是目标变化量，结果按方向筛选、按接近程度排序。</p></div>
+<details class="inside" id="tuning"><summary>调整听感</summary><div class="line"><small>筛选相似音效</small><button id="reset">复位</button></div>
+<div id="controls"></div><p class="note">滑杆只筛选已有音效，不会修改原声。数字是目标变化量，结果按方向筛选、按接近程度排序。</p></details>
 </aside>
 <div>
 

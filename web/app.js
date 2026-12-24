@@ -83,11 +83,12 @@ el('folder').onchange = (e) => {
   setSource(files);
 };
 const signed = (n) => (n > 0 ? '+' + n : String(n));
-function reference(s) {
+function reference(s, state) {
   ref = s;
-  adjustments = {};
+  adjustments = state?.adjustments ?? {};
   browse = false;
-  limit = 10;
+  limit = state?.limit ?? 10;
+  el('tuning').open = state?.open ?? !matchMedia('(max-width:800px)').matches;
   el('ref').textContent = '参照音效　/　' + s.id;
   el('name').textContent = s.name;
   el('desc').textContent = s.summary;
@@ -114,7 +115,11 @@ function reference(s) {
       out = make('output', '0');
     const start = Math.round(s.values[k] * 100);
     input.type = 'range';
-    input.value = start;
+    input.value = start + (adjustments[k] ?? 0);
+    if (adjustments[k]) {
+      out.textContent = signed(adjustments[k]);
+      out.className = 'changed';
+    }
     input.id = k;
     input.oninput = () => {
       const delta = Number(input.value) - start;
@@ -129,17 +134,25 @@ function reference(s) {
     label.append(make('span', lo), input, make('span', hi), out);
     el('controls').append(label);
   }
-  render();
+  if (!state?.init) render();
 }
 function render() {
   el('guide').hidden = !browse;
   el('panel').hidden = browse;
   el('browse').setAttribute('aria-pressed', String(browse));
   el('similar').setAttribute('aria-pressed', String(!browse));
-  el('similar').textContent = '找相似 · ' + ref.id;
+
   el('back').hidden = browse || !stack.length;
   const query = el('q').value.normalize('NFKC').trim();
   const exact = ids.has(query);
+  el('similar').textContent = '找相似 · ' + (exact ? query : ref.id);
+  const url = new URL(location.href);
+  const selected = exact ? query : browse ? null : ref.id;
+  if (location.protocol.startsWith('http') && url.searchParams.get('id') !== selected) {
+    if (selected) url.searchParams.set('id', selected);
+    else url.searchParams.delete('id');
+    history.replaceState(null, '', url);
+  }
   const { total, hits, expanded } = engine.search({
     query: el('q').value,
     limit,
@@ -213,20 +226,32 @@ function render() {
         'tags'
       ),
       copy,
-      make('small', s.acousticMetrics.activeSpanMs + ' ms　' + diff.join('　'))
+      make(
+        'small',
+        '整段 ' +
+          s.acousticMetrics.durationMs +
+          ' ms · 有效 ' +
+          s.acousticMetrics.activeSpanMs +
+          ' ms　' +
+          diff.join('　')
+      )
     );
-    pick.onclick = () => {
-      if (ref.id !== s.id && !browse) stack.push(ref);
-      if (browse) stack.length = 0;
-      if (browse) browseQuery = query;
-      el('q').value = similarQuery = '';
-      reference(s);
-      window.scrollTo(0, 0);
-    };
+    pick.onclick = () => pickReference(s);
     item.append(playButton(s), info, pick);
     el('list').append(item);
   }
   syncPlay();
+}
+function pickReference(s) {
+  if (browse) {
+    stack.length = 0;
+    browseQuery = el('q').value;
+  } else if (ref.id !== s.id) {
+    stack.push({ ref, adjustments, limit, query: el('q').value, open: el('tuning').open });
+  }
+  el('q').value = similarQuery = '';
+  reference(s);
+  window.scrollTo(0, 0);
 }
 function switchMode(next) {
   if (next === browse) return;
@@ -238,14 +263,19 @@ function switchMode(next) {
   render();
 }
 el('browse').onclick = () => switchMode(true);
-el('similar').onclick = () => switchMode(false);
+el('similar').onclick = () => {
+  const id = el('q').value.normalize('NFKC').trim();
+  if (ids.has(id)) pickReference(engine.describe(id));
+  else switchMode(false);
+};
 el('back').onclick = () => {
   if (stack.length) {
-    el('q').value = '';
-    reference(stack.pop());
+    const state = stack.pop();
+    el('q').value = similarQuery = state.query;
+    reference(state.ref, state);
   }
 };
-el('reset').onclick = () => reference(ref);
+el('reset').onclick = () => reference(ref, { open: true });
 el('clearAll').onclick = () => {
   el('q').value = '';
   limit = 10;
@@ -268,12 +298,8 @@ for (const btn of document.querySelectorAll('.examples button')) {
     render();
   };
 }
-reference(ref);
+const linkedID = new URLSearchParams(location.search).get('id');
+if (ids.has(linkedID)) el('q').value = linkedID;
+reference(ids.has(linkedID) ? engine.describe(linkedID) : ref, { init: true });
 browse = true;
 render();
-// A shared link selects a catalog row but never starts playback.
-const linkedID = new URLSearchParams(location.search).get('id');
-if (ids.has(linkedID)) {
-  el('q').value = linkedID;
-  render();
-}

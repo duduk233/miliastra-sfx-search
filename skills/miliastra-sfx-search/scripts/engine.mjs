@@ -159,6 +159,22 @@ function distance(a, b) {
 }
 const aliases = new Map([
     [
+        '开门',
+        '用途:开关门'
+    ],
+    [
+        '关门',
+        '用途:开关门'
+    ],
+    [
+        '足音',
+        '脚步'
+    ],
+    [
+        '金属撞击',
+        '金属 碰撞'
+    ],
+    [
         '挥剑',
         '剑 挥'
     ],
@@ -216,7 +232,7 @@ const aliases = new Map([
     ]
 ]);
 function expand(text) {
-    return text.normalize('NFKC').trim().split(/\s+/).map((w)=>aliases.get(w) ?? w).join(' ');
+    return text.normalize('NFKC').trim().split(/\s+/).map((w, i, words)=>w === '撞击' && words.includes('金属') ? '碰撞' : aliases.get(w) ?? w).join(' ');
 }
 function relevance(s, words) {
     const compound = words.length > 1 && s.associations.includes(words.join(''));

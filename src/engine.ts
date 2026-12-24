@@ -93,6 +93,10 @@ function distance(a: Sound, b: Sound) {
 
 // Only expand plain words. Explicit facets and exclusions keep their literal meaning.
 const aliases = new Map([
+  ['开门', '用途:开关门'],
+  ['关门', '用途:开关门'],
+  ['足音', '脚步'],
+  ['金属撞击', '金属 碰撞'],
   ['挥剑', '剑 挥'],
   ['拔剑', '武器 拿出'],
   ['收剑', '武器 收起'],
@@ -113,7 +117,7 @@ function expand(text: string) {
     .normalize('NFKC')
     .trim()
     .split(/\s+/)
-    .map((w) => aliases.get(w) ?? w)
+    .map((w, i, words) => (w === '撞击' && words.includes('金属') ? '碰撞' : aliases.get(w) ?? w))
     .join(' ');
 }
 function relevance(s: Sound, words: string[]) {

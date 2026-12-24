@@ -26,21 +26,39 @@ export function find({ query = '', referenceId, prefer = [], maxMs, limit = 5 } 
   const preferences = [...new Set(prefer.map((x) => x.trim()))];
   const ranked = hits
     .filter(({ sound: s }) => maxMs === undefined || s.acousticMetrics.durationMs <= maxMs)
-    .map(({ sound: s }) => {
+    .map(({ sound: s, cost }) => {
       const text = [s.name, s.text, ...s.tags.uses, ...s.associations].join(' ');
+      const matched = preferences.filter((x) => text.includes(x));
+      // A soft preference can break close ties without replacing the reference sound.
+      const score = referenceId
+        ? cost - (0.08 * matched.length) / (preferences.length || 1)
+        : -matched.length;
       return {
+        score,
         id: s.id,
         name: s.name,
         durationMs: s.acousticMetrics.durationMs,
         summary: s.summary,
         tags: [...new Set([...s.tags.onomatopoeia, ...s.tags.timbre, ...s.tags.uses])],
-        matched: preferences.filter((x) => text.includes(x)),
+        matched,
         page: 'https://audio.070077.xyz/?id=' + s.id,
         preview: 'https://oss.070077.xyz/audio/' + s.id + '.mp3',
       };
     })
-    .sort((a, b) => b.matched.length - a.matched.length);
-  return { catalog: '7.3', expanded, total: ranked.length, hits: ranked.slice(0, limit) };
+    .sort((a, b) => a.score - b.score);
+  const result = {
+    catalog: '7.3',
+    expanded,
+    total: ranked.length,
+    hits: ranked.slice(0, limit).map(({ score, ...hit }) => hit),
+  };
+  if (hits.length && !ranked.length) {
+    const shortestMs = Math.min(...hits.map(({ sound }) => sound.acousticMetrics.durationMs));
+    result.durationFilter = { maxMs, before: hits.length, shortestMs };
+    result.hint =
+      '共匹配 ' + hits.length + ' 条，最短整段为 ' + shortestMs + ' ms，均超过 ' + maxMs + ' ms。';
+  }
+  return result;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {

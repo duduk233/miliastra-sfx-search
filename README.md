@@ -10,13 +10,13 @@
 
 ### DeepSeek Harness
 
-插件包名为 `dsh-plugin-miliastra-sfx-search`。在已安装 DSH 和 pnpm 的环境执行以下命令，然后重启对应 profile。Web 用户把 desktop 换成 web。
+从旧版 GitHub 安装包升级时，在原 profile 重新运行下面的命令，切换到 npm 最新版。插件包名为 `dsh-plugin-miliastra-sfx-search`。在已安装 DSH 和 pnpm 的环境执行以下命令，然后重启对应 profile。Web 用户把 desktop 换成 web。
 
 ```sh
-dsh plugin --profile desktop add dsh-plugin-miliastra-sfx-search
+dsh plugin --profile desktop add dsh-plugin-miliastra-sfx-search@latest
 ```
 
-[npm 包主页](https://www.npmjs.com/package/dsh-plugin-miliastra-sfx-search) · [GitHub 备用安装包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.2.0/dsh-plugin-miliastra-sfx-search-1.2.0.tgz)
+[npm 包主页](https://www.npmjs.com/package/dsh-plugin-miliastra-sfx-search) · [GitHub 备用安装包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.3.0/dsh-plugin-miliastra-sfx-search-1.3.0.tgz)
 
 请使用桌面应用附带的 CLI。如果全局 dsh 提示 desktop 由 Electron 管理，macOS 上可将命令开头的 `dsh` 换成 `"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"`。支持会话界面的版本会在回复下方显示音频控件，点击后才加载 MP3。可复制编号或点编号进入音效台。无卡片的宿主仍可使用返回的链接。
 
@@ -35,7 +35,7 @@ codex plugin add miliastra-sfx-search@miliastra-sfx
 
 ### 独立 Skill
 
-[下载 Skill 压缩包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.2.0/miliastra-sfx-search-skill.zip)，将解压出的 `miliastra-sfx-search` 目录放入 `~/.codex/skills/`，新开会话后可用 `$miliastra-sfx-search` 调用。也可直接复制本仓库 `skills/miliastra-sfx-search` 目录。需要 Node.js，两个包都内置相同的离线索引，不包含音频。在线试听使用 oss.070077.xyz，索引更新需安装新版包。
+[下载 Skill 压缩包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.3.0/miliastra-sfx-search-skill.zip)，将解压出的 `miliastra-sfx-search` 目录放入 `~/.codex/skills/`，新开会话后可用 `$miliastra-sfx-search` 调用。也可直接复制本仓库 `skills/miliastra-sfx-search` 目录。需要 Node.js，两个包都内置相同的离线索引，不包含音频。在线试听使用 oss.070077.xyz，索引更新需安装新版包。
 
 [给 ugc-tool 维护者的中文标注合并指南](docs/ugc-tool.md)
 

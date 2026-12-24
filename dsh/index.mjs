@@ -45,11 +45,16 @@ export function apply(ctx) {
       presentationMeta(args, value) {
         if (args.previewOnly || !value.hits.length) return null;
         return {
-          miliastraSfx: value.hits.map(({ id, name, durationMs, summary }) => ({
+          miliastraSfx: value.hits.map(({ id, name, durationMs, summary, matched }) => ({
             id,
             name,
             durationMs,
             summary,
+            preference: args.prefer?.length
+              ? matched.length
+                ? '匹配偏好 · ' + matched.join('、')
+                : '备选 · 未命中偏好'
+              : undefined,
           })),
         };
       },

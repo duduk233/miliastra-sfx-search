@@ -83,6 +83,9 @@ window.__ModuleLoader__.load({
             label
           )
         ),
+        typeof item.preference === 'string'
+          ? h('small', { style: { display: 'block', marginTop: 6 } }, item.preference)
+          : null,
         h('strong', { style: { display: 'block', overflowWrap: 'anywhere', margin: '5px 0' } }, name),
         h('div', { style: { fontSize: 13, opacity: 0.8, marginBottom: 8 } }, summary),
         h('audio', {
