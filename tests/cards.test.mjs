@@ -60,6 +60,7 @@ test('DSH cards use only our turn data, safe audio origins and no autoplay', () 
   const cards = Tail({ turn }).children[0];
   assert.equal(cards.length, 1);
   assert.match(JSON.stringify(cards), /匹配偏好 · 清脆/);
+  assert.match(JSON.stringify(cards), /⏱ /);
   const audio = cards[0].children.find((x) => x?.type === 'audio');
   assert.equal(audio.props.src, 'https://oss.070077.xyz/audio/50208.mp3');
   assert.equal(audio.props.preload, 'none');

@@ -19,6 +19,8 @@ type Row = {
   category: number;
   summary: string;
   description: string;
+  syncProfile?: string;
+  suggestedScenes?: string[];
   associations: string[];
   tags: SoundTags;
   perception: Record<string, number>;
@@ -70,8 +72,10 @@ function prepare(row: Row, extra: Extra) {
     values.tail,
     values.density,
   ];
-  const text = [row.summary, row.description, ...Object.values(facts).flat()].join(' ');
-  return { ...row, extra, values, acoustic, text };
+  const syncProfile = row.syncProfile ?? '';
+  const suggestedScenes = row.suggestedScenes ?? [];
+  const text = [row.summary, row.description, syncProfile, ...Object.values(facts).flat()].join(' ');
+  return { ...row, syncProfile, suggestedScenes, extra, values, acoustic, text };
 }
 type Sound = ReturnType<typeof prepare>;
 
@@ -132,7 +136,13 @@ function relevance(s: Sound, words: string[]) {
     else if ([...s.tags.source, ...s.tags.action, ...s.tags.material, ...s.tags.onomatopoeia].includes(w))
       score += 4;
     else if (s.summary.includes(w)) score += 2;
-    else if (s.tags.uses.includes(w)) score += 1;
+    else if (
+      s.tags.uses.includes(w) ||
+      s.description.includes(w) ||
+      s.syncProfile.includes(w) ||
+      s.associations.some((a) => a.includes(w))
+    )
+      score += 1;
   }
   return score;
 }
@@ -172,7 +182,13 @@ export function createEngine(rows: Row[], extras: Record<string, Extra>) {
     });
     const result = [];
     for (const s of sounds) {
-      if (s === base || !match(s.name, s.id, s.text, s.associations.join(' '), s.tags.uses.join(' '), s.tags))
+      if (
+        s === base ||
+        !match(s.name, s.id, s.text, s.associations.join(' '), s.tags.uses.join(' '), s.tags, {
+          scenes: s.suggestedScenes.join('\n'),
+          sync: s.syncProfile,
+        })
+      )
         continue;
       // Never present a reversed or unchanged axis as a successful adjustment.
       if (requests.some(({ k, start, dir }) => dir && (s.values[k] - start) * dir < 0.01)) continue;

@@ -87,7 +87,10 @@ window.__ModuleLoader__.load({
           ? h('small', { style: { display: 'block', marginTop: 6 } }, item.preference)
           : null,
         h('strong', { style: { display: 'block', overflowWrap: 'anywhere', margin: '5px 0' } }, name),
-        h('div', { style: { fontSize: 13, opacity: 0.8, marginBottom: 8 } }, summary),
+        h('div', { style: { fontSize: 13, opacity: 0.85, marginBottom: item.syncProfile ? 4 : 8 } }, summary),
+        typeof item.syncProfile === 'string' && item.syncProfile
+          ? h('small', { style: { display: 'block', opacity: 0.72, marginBottom: 8 } }, '⏱ ' + item.syncProfile)
+          : null,
         h('audio', {
           controls: true,
           preload: 'none',

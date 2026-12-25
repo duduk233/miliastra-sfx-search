@@ -39,6 +39,22 @@ const fields = new Map([
     [
         'use',
         'uses'
+    ],
+    [
+        '场景',
+        'scenes'
+    ],
+    [
+        'scene',
+        'scenes'
+    ],
+    [
+        '卡点',
+        'sync'
+    ],
+    [
+        'sync',
+        'sync'
     ]
 ]);
 const normalize = (s)=>s.normalize('NFKC').toLowerCase();
@@ -54,7 +70,7 @@ export function soundQuery(input) {
             value: field ? term.slice(colon + 1) : term
         };
     });
-    return (name, id, facts = '', associations = '', suggestions = '', tags)=>{
+    return (name, id, facts = '', associations = '', suggestions = '', tags, extra)=>{
         if (!terms.length) return true;
         const text = normalize([
             name,
@@ -64,7 +80,7 @@ export function soundQuery(input) {
             suggestions
         ].join('\n'));
         return terms.every(({ exclude, field, value })=>{
-            const target = !field ? text : normalize(field === 'uses' ? suggestions : tags?.[field].join('\n') ?? '');
+            const target = !field ? text : normalize(field === 'uses' ? suggestions : field === 'scenes' ? extra?.scenes ?? '' : field === 'sync' ? extra?.sync ?? '' : tags?.[field].join('\n') ?? '');
             return target.includes(value) !== exclude;
         });
     };
@@ -137,13 +153,18 @@ function prepare(row, extra) {
         values.tail,
         values.density
     ];
+    const syncProfile = row.syncProfile ?? '';
+    const suggestedScenes = row.suggestedScenes ?? [];
     const text = [
         row.summary,
         row.description,
+        syncProfile,
         ...Object.values(facts).flat()
     ].join(' ');
     return {
         ...row,
+        syncProfile,
+        suggestedScenes,
         extra,
         values,
         acoustic,
@@ -249,7 +270,7 @@ function relevance(s, words) {
             ...s.tags.onomatopoeia
         ].includes(w)) score += 4;
         else if (s.summary.includes(w)) score += 2;
-        else if (s.tags.uses.includes(w)) score += 1;
+        else if (s.tags.uses.includes(w) || s.description.includes(w) || s.syncProfile.includes(w) || s.associations.some((a)=>a.includes(w))) score += 1;
     }
     return score;
 }
@@ -289,7 +310,10 @@ export function createEngine(rows, extras) {
         });
         const result = [];
         for (const s of sounds){
-            if (s === base || !match(s.name, s.id, s.text, s.associations.join(' '), s.tags.uses.join(' '), s.tags)) continue;
+            if (s === base || !match(s.name, s.id, s.text, s.associations.join(' '), s.tags.uses.join(' '), s.tags, {
+                scenes: s.suggestedScenes.join('\n'),
+                sync: s.syncProfile
+            })) continue;
             if (requests.some(({ k, start, dir })=>dir && (s.values[k] - start) * dir < 0.01)) continue;
             const diff = requests.reduce((sum, { k, end })=>sum + Math.abs(s.values[k] - end), 0) / (requests.length || 1);
             const cost = (base ? distance(base, s) : 0) + (requests.length ? 0.55 * diff : 0);

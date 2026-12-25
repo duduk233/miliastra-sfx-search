@@ -42,7 +42,15 @@ nav button[aria-pressed=true]{color:white;background:#174f42;border-color:#174f4
 .folder:focus-within{outline:2px solid #174f42}header{flex-wrap:wrap}
 @media(max-width:800px){#guide{display:none}.source{gap:4px}nav{gap:5px}nav button{padding:6px 10px;font-size:14px}#back{margin-left:0}aside{position:static}.info b{font-size:14px}.examples{gap:5px}#now{font-size:12px;overflow-wrap:anywhere}}
 .row .copy{padding:2px 6px;border-radius:5px;font-size:12px;margin:5px 7px 0 0;color:#236554}
-.row .info small:last-child{display:inline;line-height:1.8}
+.row .info small:last-of-type{display:inline;line-height:1.8}
+.sync-pill{display:inline-block;font-size:12px;color:#1b5e4a;background:#eaf4ee;border-radius:6px;padding:2px 8px;margin:2px 0 4px}
+.hero .sync-pill{background:#1f574b;color:#d6f5a3;margin:4px 0 8px}
+#detail{font-size:13.5px;line-height:1.65;color:#d7ede5;margin:6px 0 8px}
+#scenes{margin:8px 0 0;padding-left:18px;font-size:12.5px;color:#bfe2d6;line-height:1.55}
+.more-detail{margin-top:6px;font-size:13px;color:#35524a}
+.more-detail summary{cursor:pointer;color:#236554;font-size:12.5px;user-select:none}
+.more-detail p{margin:6px 0;line-height:1.68;font-size:13.5px;color:#1f3831}
+.more-detail ul{margin:4px 0 2px;padding-left:18px;font-size:12.5px;color:#456158;line-height:1.55}
 #tuning summary{cursor:pointer;color:#174f42;font-weight:600}
 #tuning[open] summary{margin-bottom:12px}
 @media(max-width:800px){#panel .hero,#tuning{padding:10px 14px}#panel .wave{display:none}#panel h2{margin:4px 0;font-size:16px}#desc{margin:4px 0;font-size:13px}#panel{margin-bottom:10px}}
@@ -51,14 +59,14 @@ nav button[aria-pressed=true]{color:white;background:#174f42;border-color:#174f4
 <header><div><em>MILIASTRA / SFX</em><h1>千星音效台</h1></div><div class="source"><label class="folder"><span id="source">选择本地 MP3 目录</span><input id="folder" type="file" webkitdirectory multiple></label><button id="online" hidden>切回在线</button></div></header>
 <nav><button id="browse">全部音效</button><button id="similar">找相似</button><button id="back" hidden>上个参照</button></nav>
 <div class="top">
-<div class="search"><input id="q" type="search" placeholder="搜名称、编号或标签，如 破盾、50208" aria-label="筛选音效"><button id="clearAll">清空筛选</button></div>
-<div class="examples"><button>按钮</button><button>开宝箱</button><button>挥剑</button><button>破盾</button><button>情绪:紧张 心跳</button><button>拟声:咻 弓箭</button></div>
+<div class="search"><input id="q" type="search" placeholder="搜自然听感、编号或前缀，如 软弹 按钮、卡点:零前摇 破盾、场景:篝火" aria-label="筛选音效"><button id="clearAll">清空筛选</button></div>
+<div class="examples"><button>软弹 按钮</button><button>两声 炸开 雷</button><button>卡点:零前摇 破盾</button><button>场景:篝火</button><button>上扬 按钮</button><button>情绪:紧张 心跳</button></div>
 <p id="context" role="status"></p></div>
 
-<div class="layout"><aside id="guide"><div class="hero"><b class="step">MILIASTRA　/　7.3</b><h2>从一个声音开始</h2><p>搜关键词，点 ▶ 试听。找到接近的声音后，点「找相似」比较其他候选。</p></div><div class="inside"><h2>怎样搜得更准？</h2><p>空格表示同时满足，例如「按钮 清脆」。用减号排除不想要的词，例如「脚步 -金属」。</p><p>用「材质:金属」「用途:破盾」限制搜索范围。也可按声源、动作、拟声、情绪、听感或风格筛选。</p><p class="note">搜索在本地完成。在线试听需联网，选择本地目录后仅使用目录中的编号 MP3 文件。</p></div></aside>
+<div class="layout"><aside id="guide"><div class="hero"><b class="step">MILIASTRA　/　7.3</b><h2>从一个声音开始</h2><p>搜关键词，点 ▶ 试听。找到接近的声音后，点「找相似」比较其他候选。</p></div><div class="inside"><h2>怎样搜得更准？</h2><p>空格表示同时满足，例如「按钮 清脆」。用减号排除不想要的词，例如「脚步 -金属」。</p><p>用「材质:金属」「用途:破盾」「卡点:零前摇」「场景:篝火」限制搜索范围。也可按声源、动作、拟声、情绪、听感或风格筛选。</p><p class="note">搜索在本地完成。在线试听需联网，选择本地目录后仅使用目录中的编号 MP3 文件。</p></div></aside>
 <aside id="panel" hidden>
 <div class="hero"><div class="line"><small id="ref"></small><div id="listen"></div></div>
-<h2 id="name"></h2><p id="desc"></p><div class="wave" id="wave"></div><small id="metrics"></small></div>
+<h2 id="name"></h2><p id="desc"></p><div id="sync" class="sync-pill" hidden></div><p id="detail"></p><ul id="scenes" hidden></ul><div class="wave" id="wave"></div><small id="metrics"></small></div>
 <details class="inside" id="tuning"><summary>调整听感</summary><div class="line"><small>筛选相似音效</small><button id="reset">复位</button></div>
 <div id="controls"></div><p class="note">滑杆只筛选已有音效，不会修改原声。数字是目标变化量，结果按方向筛选、按接近程度排序。</p></details>
 </aside>

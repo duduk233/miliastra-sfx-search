@@ -26,7 +26,7 @@ export function apply(ctx) {
       previewOnly: { type: 'boolean', description: '多轮筛选中的中间查询设为 true，不绘制试听卡片。' },
       query: {
         type: 'string',
-        description: '中文关键词、用途或精确编号。空格表示同时匹配，减号排除。例：脚步 -金属',
+        description: '中文关键词、用途、卡点、场景或精确编号。空格表示同时匹配，减号排除。例：脚步 -金属、卡点:零前摇 破盾、场景:篝火',
       },
       referenceId: {
         type: 'string',
@@ -35,7 +35,7 @@ export function apply(ctx) {
       prefer: {
         type: 'array',
         items: { type: 'string' },
-        description: '优先匹配的词，例如清脆、明亮。不作为硬过滤。',
+        description: '优先匹配的听感、卡点或场景词，例如清脆、软弹、上扬、零前摇。不作为硬过滤。',
       },
       maxMs: { type: 'number', description: '整段音效最长毫秒数' },
       limit: { type: 'number', description: '返回数量，1 至 20 的整数，默认 5' },
@@ -45,11 +45,12 @@ export function apply(ctx) {
       presentationMeta(args, value) {
         if (args.previewOnly || !value.hits.length) return null;
         return {
-          miliastraSfx: value.hits.map(({ id, name, durationMs, summary, matched }) => ({
+          miliastraSfx: value.hits.map(({ id, name, durationMs, summary, syncProfile, matched }) => ({
             id,
             name,
             durationMs,
             summary,
+            ...(syncProfile ? { syncProfile } : {}),
             preference: args.prefer?.length
               ? matched.length
                 ? '匹配偏好 · ' + matched.join('、')

@@ -55,7 +55,7 @@ export function find({ query = '', referenceId, prefer = [], maxMs, limit = 5 } 
   const ranked = hits
     .filter(({ sound: s }) => maxMs === undefined || s.acousticMetrics.durationMs <= maxMs)
     .map(({ sound: s, cost }) => {
-      const text = [s.name, s.text, ...s.tags.uses, ...s.associations].join(' ');
+      const text = [s.name, s.text, ...s.tags.uses, ...s.associations, ...s.suggestedScenes].join(' ');
       const matched = preferences.filter((x) => text.includes(x));
       // A soft preference can break close ties without replacing the reference sound.
       const score = referenceId
@@ -67,6 +67,9 @@ export function find({ query = '', referenceId, prefer = [], maxMs, limit = 5 } 
         name: s.name,
         durationMs: s.acousticMetrics.durationMs,
         summary: s.summary,
+        description: s.description,
+        ...(s.syncProfile ? { syncProfile: s.syncProfile } : {}),
+        ...(s.suggestedScenes.length ? { suggestedScenes: s.suggestedScenes } : {}),
         tags: [...new Set([...s.tags.onomatopoeia, ...s.tags.timbre, ...s.tags.uses])],
         matched,
         page: 'https://audio.070077.xyz/?id=' + s.id,

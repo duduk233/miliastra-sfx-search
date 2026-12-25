@@ -93,6 +93,11 @@ function reference(s, state) {
   el('ref').textContent = '参照音效　/　' + s.id;
   el('name').textContent = s.name;
   el('desc').textContent = s.summary;
+  el('sync').hidden = !s.syncProfile;
+  el('sync').textContent = s.syncProfile ? '⏱ ' + s.syncProfile : '';
+  el('detail').textContent = s.description || '';
+  el('scenes').hidden = !s.suggestedScenes?.length;
+  el('scenes').replaceChildren(...(s.suggestedScenes ?? []).map((txt) => make('li', txt)));
   el('metrics').textContent =
     '有效时长 ' +
     s.acousticMetrics.activeSpanMs +
@@ -221,6 +226,7 @@ function render() {
     info.append(
       make('b', s.name),
       make('p', s.summary),
+      ...(s.syncProfile ? [make('span', '⏱ ' + s.syncProfile, 'sync-pill')] : []),
       make(
         'small',
         [...new Set([...s.tags.onomatopoeia, ...s.tags.timbre, ...s.tags.uses])].slice(0, 5).join(' · '),
@@ -237,6 +243,17 @@ function render() {
           diff.join('　')
       )
     );
+    if (s.description || s.suggestedScenes?.length) {
+      const det = make('details', '', 'more-detail');
+      det.append(make('summary', '听感详述与适用场景'));
+      if (s.description) det.append(make('p', s.description));
+      if (s.suggestedScenes?.length) {
+        const ul = make('ul', '');
+        for (const sc of s.suggestedScenes) ul.append(make('li', sc));
+        det.append(ul);
+      }
+      info.append(det);
+    }
     pick.onclick = () => pickReference(s);
     item.append(playButton(s), info, pick);
     el('list').append(item);

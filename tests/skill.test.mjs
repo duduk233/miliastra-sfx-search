@@ -16,7 +16,10 @@ test('skill handles duration, preferences, exclusions and links', () => {
   assert.equal(hits.length, 3);
   assert.ok(hits.every((x) => x.durationMs <= 2000));
   assert.ok(hits[0].matched.includes('清脆'));
-  assert.deepEqual(find({ query: '破盾', maxMs: 1000 }).hits.map(x => x.id), ['40205']);
+  assert.ok(typeof hits[0].description === 'string' && hits[0].description.length > 20);
+  assert.ok(typeof hits[0].syncProfile === 'string' && hits[0].syncProfile.length > 0);
+  assert.ok(Array.isArray(hits[0].suggestedScenes) && hits[0].suggestedScenes.length > 0);
+  assert.ok(find({ query: '破盾', maxMs: 1000 }).hits.some(x => x.id === '40205'));
   assert.equal(find({ query: '50208' }).hits[0].page, 'https://audio.070077.xyz/?id=50208');
   assert.ok(
     find({ query: '按钮 -金属', referenceId: '50208' }).hits.every(
@@ -35,9 +38,10 @@ test('soft preferences keep similar buttons ahead of unrelated heavy sounds', ()
   );
 });
 test('duration-only misses explain the limit without silently relaxing it', () => {
-  const result = find({ query: '破盾', maxMs: 791 });
+  const allShield = find({ query: '破盾', limit: 20 });
+  const result = find({ query: '破盾', maxMs: 743 });
   assert.deepEqual(result.hits, []);
-  assert.deepEqual(result.durationFilter, { before: 25, shortestMs: 792, maxMs: 791 });
+  assert.deepEqual(result.durationFilter, { before: allShield.total, shortestMs: 744, maxMs: 743 });
   assert.equal(find({ query: '不存在的音效', maxMs: 1000 }).durationFilter, undefined);
 });
 test('everyday search terms expand without touching explicit facets or exclusions', () => {

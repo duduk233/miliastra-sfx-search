@@ -40,6 +40,8 @@ export async function decodeCatalog(meta, text) {
       typeof r.id !== 'string' ||
       !/^\d{5}$/.test(r.id) ||
       !strings([r.name, r.summary, r.description]) ||
+      (r.syncProfile !== undefined && typeof r.syncProfile !== 'string') ||
+      (r.suggestedScenes !== undefined && !strings(r.suggestedScenes)) ||
       !(m.durationMs > 0) ||
       !strings(r.associations) ||
       !catalogFields.every((f) => strings(r.tags[f])) ||

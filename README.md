@@ -16,7 +16,7 @@
 dsh plugin --profile desktop add dsh-plugin-miliastra-sfx-search@latest
 ```
 
-[npm 包主页](https://www.npmjs.com/package/dsh-plugin-miliastra-sfx-search) · [GitHub 备用安装包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.3.1/dsh-plugin-miliastra-sfx-search-1.3.1.tgz)
+[npm 包主页](https://www.npmjs.com/package/dsh-plugin-miliastra-sfx-search) · [GitHub 备用安装包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.4.0/dsh-plugin-miliastra-sfx-search-1.4.0.tgz)
 
 请使用桌面应用附带的 CLI。如果全局 dsh 提示 desktop 由 Electron 管理，macOS 上可将命令开头的 `dsh` 换成 `"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"`。支持会话界面的版本会在回复下方显示音频控件，点击后才加载 MP3。可复制编号或点编号进入音效台。无卡片的宿主仍可使用返回的链接。
 
@@ -35,7 +35,7 @@ codex plugin add miliastra-sfx-search@miliastra-sfx
 
 ### 独立 Skill
 
-[下载 Skill 压缩包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.3.1/miliastra-sfx-search-skill.zip)，将解压出的 `miliastra-sfx-search` 目录放入 `~/.codex/skills/`，新开会话后可用 `$miliastra-sfx-search` 调用。也可直接复制本仓库 `skills/miliastra-sfx-search` 目录。需要 Node.js，两个包都内置相同的离线索引，不包含音频。在线试听使用 oss.070077.xyz，从 1.3.1 起，索引可独立更新。
+[下载 Skill 压缩包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.4.0/miliastra-sfx-search-skill.zip)，将解压出的 `miliastra-sfx-search` 目录放入 `~/.codex/skills/`，新开会话后可用 `$miliastra-sfx-search` 调用。也可直接复制本仓库 `skills/miliastra-sfx-search` 目录。需要 Node.js，两个包都内置相同的离线索引，不包含音频。在线试听使用 oss.070077.xyz，从 1.3.1 起，索引可独立更新。
 
 [给 ugc-tool 维护者的中文标注合并指南](docs/ugc-tool.md)
 
@@ -60,15 +60,17 @@ codex plugin add miliastra-sfx-search@miliastra-sfx
 | `情绪:紧张 心跳` | 限定情绪标签 |
 | `拟声:咻 弓箭` | 用拟声词辅助查找 |
 | `用途:破盾` | 只匹配用途 |
+| `卡点:零前摇 破盾` | 筛选无前摇瞬发的破盾音效 |
+| `场景:篝火` | 按具体适用场景查找 |
 | `玻璃破碎` | 展开为「玻璃 碎裂」，也会找到听感相似的素材 |
 
-还支持声源、动作、材质、听感和风格。普通关键词也会匹配用途、联想。部分常见说法有别名，其余查询按文字匹配。遇到空结果可拆词或减少条件。
+还支持声源、动作、材质、听感和风格，每条结果可展开查看多层听感详述、对帧卡点包络与适用场景建议。普通关键词也会匹配用途、联想。部分常见说法有别名，其余查询按文字匹配。遇到空结果可拆词或减少条件。
 
 ## 音源与数据
 
 搜索在本地运行。在线模式下，点击播放会向本站音源 `oss.070077.xyz/audio/<id>.mp3` 请求对应的 MP3，网络和音源可用性会影响播放。可选择自己的本地目录，文件按编号命名，例如 `50208.mp3`。本地模式不上传文件，缺少文件会提示，可点「切回在线」。部分移动浏览器不支持目录选择。
 
-本项目为非官方独立检索工具。目录编号、名称及原始素材来自 [xiaomoL444/ugc-tool](https://github.com/xiaomoL444/ugc-tool) 的 SoundEffectPlayer。仓库与发布文件均不含原始音频，不授予原始素材的使用或再分发权限。声学指标由波形分析得到，听感关键词与建议用途结合模型听辨和规则生成。本轮对 2047 条音效完成了结构化听标，其中 362 条另经独立模型会话复听。摘要和描述记录听感，类比和建议用途仅供选材参考，不能据此确定实际声源或发声动作。标注可能有误，欢迎在 [Issues](https://github.com/duduk233/miliastra-sfx-search/issues) 附上编号和实际听感。
+本项目为非官方独立检索工具。目录编号、名称及原始素材来自 [xiaomoL444/ugc-tool](https://github.com/xiaomoL444/ugc-tool) 的 SoundEffectPlayer。仓库与发布文件均不含原始音频，不授予原始素材的使用或再分发权限。声学指标由波形分析得到，听感关键词与建议用途结合模型听辨和规则生成。本轮对全部 2047 条音效完成了 48kHz 双声道全段原生盲听、多层听感详述、对帧卡点包络、适用场景与八维结构化标签重构。摘要和描述记录真实听感，类比和建议用途仅供选材参考，不能据此确定实际声源或发声动作。标注可能有误，欢迎在 [Issues](https://github.com/duduk233/miliastra-sfx-search/issues) 附上编号和实际听感。
 
 ## 本地开发
 
