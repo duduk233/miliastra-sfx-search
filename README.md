@@ -68,7 +68,7 @@ codex plugin add miliastra-sfx-search@miliastra-sfx
 
 搜索在本地运行。在线模式下，点击播放会向本站音源 `oss.070077.xyz/audio/<id>.mp3` 请求对应的 MP3，网络和音源可用性会影响播放。可选择自己的本地目录，文件按编号命名，例如 `50208.mp3`。本地模式不上传文件，缺少文件会提示，可点「切回在线」。部分移动浏览器不支持目录选择。
 
-本项目为非官方独立检索工具。目录编号、名称及原始素材来自 [xiaomoL444/ugc-tool](https://github.com/xiaomoL444/ugc-tool) 的 SoundEffectPlayer。仓库与发布文件均不含原始音频，不授予原始素材的使用或再分发权限。声学指标由波形分析得到，听感关键词与建议用途结合模型听辨和规则生成。2022 条按全段听辨，25 条较长素材抽听首中尾。标注可能有误，欢迎在 [Issues](https://github.com/duduk233/miliastra-sfx-search/issues) 附上编号和实际听感。
+本项目为非官方独立检索工具。目录编号、名称及原始素材来自 [xiaomoL444/ugc-tool](https://github.com/xiaomoL444/ugc-tool) 的 SoundEffectPlayer。仓库与发布文件均不含原始音频，不授予原始素材的使用或再分发权限。声学指标由波形分析得到，听感关键词与建议用途结合模型听辨和规则生成。本轮对 2047 条音效完成了结构化听标，其中 362 条另经独立模型会话复听。摘要和描述记录听感，类比和建议用途仅供选材参考，不能据此确定实际声源或发声动作。标注可能有误，欢迎在 [Issues](https://github.com/duduk233/miliastra-sfx-search/issues) 附上编号和实际听感。
 
 ## 本地开发
 

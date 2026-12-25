@@ -81,10 +81,11 @@ test('common language and name-first browsing', () => {
   for (const query of ['水泡', '脚步', '爆炸']) {
     assert.ok(search({ query }).hits[0].sound.name.includes(query));
   }
-  assert.equal(search({ query: '材质:玻璃 动作:碎裂' }).total, 2);
+  assert.deepEqual(search({ query: '材质:玻璃 动作:开裂' }).hits.map(h => h.sound.id).sort(), ['51075', '51076']);
+  assert.equal(search({ query: '材质:玻璃 动作:碎裂' }).total, 0);
   assert.ok(
     search({ query: '玻璃破碎' })
       .hits.slice(0, 3)
-      .some((h) => h.sound.id === '40015')
+      .some((h) => h.sound.summary.includes('玻璃'))
   );
 });

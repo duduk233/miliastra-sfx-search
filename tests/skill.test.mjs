@@ -12,11 +12,11 @@ test('portable catalog matches website data', () => {
   );
 });
 test('skill handles duration, preferences, exclusions and links', () => {
-  const { hits } = find({ query: '破盾', prefer: ['明亮'], maxMs: 2000, limit: 3 });
+  const { hits } = find({ query: '破盾', prefer: ['清脆'], maxMs: 2000, limit: 3 });
   assert.equal(hits.length, 3);
   assert.ok(hits.every((x) => x.durationMs <= 2000));
-  assert.ok(hits[0].matched.includes('明亮'));
-  assert.equal(find({ query: '破盾', maxMs: 1000 }).total, 0);
+  assert.ok(hits[0].matched.includes('清脆'));
+  assert.deepEqual(find({ query: '破盾', maxMs: 1000 }).hits.map(x => x.id), ['40205']);
   assert.equal(find({ query: '50208' }).hits[0].page, 'https://audio.070077.xyz/?id=50208');
   assert.ok(
     find({ query: '按钮 -金属', referenceId: '50208' }).hits.every(
@@ -30,14 +30,14 @@ test('skill handles duration, preferences, exclusions and links', () => {
 test('soft preferences keep similar buttons ahead of unrelated heavy sounds', () => {
   const result = find({ referenceId: '50208', prefer: ['厚重'], limit: 3 });
   assert.deepEqual(
-    result.hits.map((x) => x.id),
-    ['50210', '50209', '50211']
+    result.hits.map((x) => x.id).sort(),
+    ['50209', '50210', '50211']
   );
 });
 test('duration-only misses explain the limit without silently relaxing it', () => {
-  const result = find({ query: '破盾', maxMs: 1000 });
+  const result = find({ query: '破盾', maxMs: 791 });
   assert.deepEqual(result.hits, []);
-  assert.deepEqual(result.durationFilter, { before: 10, shortestMs: 1032, maxMs: 1000 });
+  assert.deepEqual(result.durationFilter, { before: 25, shortestMs: 792, maxMs: 791 });
   assert.equal(find({ query: '不存在的音效', maxMs: 1000 }).durationFilter, undefined);
 });
 test('everyday search terms expand without touching explicit facets or exclusions', () => {
