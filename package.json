@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-miliastra-sfx-search",
   "type": "module",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "engines": {
     "node": ">=22.18"
   },
@@ -35,7 +35,7 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-tools": "^0.1.0-rc.6 || ^0.2.0-rc.1 || ^0.3.0-alpha.1"
+    "@deepseek-ai/dsh-tools": ">=0.1.0-rc.6"
   },
   "homepage": "https://audio.070077.xyz/",
   "repository": {
@@ -44,7 +44,9 @@
   },
   "exports": {
     ".": "./dsh/index.mjs",
-    "./client": "./dsh/client.js"
+    "./client": "./dsh/client.js",
+    "./locale/*.json": "./dsh/locale/*.json",
+    "./package.json": "./package.json"
   },
   "publishConfig": {
     "access": "public",

@@ -16,9 +16,9 @@
 dsh plugin --profile desktop add dsh-plugin-miliastra-sfx-search@latest
 ```
 
-[npm 包主页](https://www.npmjs.com/package/dsh-plugin-miliastra-sfx-search) · [GitHub 备用安装包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.4.0/dsh-plugin-miliastra-sfx-search-1.4.0.tgz)
+[npm 包主页](https://www.npmjs.com/package/dsh-plugin-miliastra-sfx-search) · [GitHub 备用安装包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.4.1/dsh-plugin-miliastra-sfx-search-1.4.1.tgz)
 
-请使用桌面应用附带的 CLI。如果全局 dsh 提示 desktop 由 Electron 管理，macOS 上可将命令开头的 `dsh` 换成 `"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"`。支持会话界面的版本会在回复下方显示音频控件，点击后才加载 MP3。可复制编号或点编号进入音效台。无卡片的宿主仍可使用返回的链接。
+请使用桌面应用附带的 CLI。DSH Desktop 0.4+ 需先打开应用初始化 `desktop` profile，再完全退出桌面应用后执行 `dsh plugin --profile desktop ...`；如果全局 dsh 提示 desktop 由 Electron 管理，macOS 上可将命令开头的 `dsh` 换成 `"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"`。支持会话界面的版本会在回复下方显示音频控件，点击后才加载 MP3。可复制编号或点编号进入音效台。无卡片的宿主仍可使用返回的链接。
 
 插件同时注册 `miliastra_sfx_search` 工具和 `miliastra-sfx-search` 指引。示例参数为 `{"query":"破盾","prefer":["明亮"],"maxMs":2000,"limit":3}`。query 为关键词或编号，referenceId 可选作相似搜索，prefer 为偏好，maxMs 是整段时长上限。工具返回匹配词、编号、时长、音效台链接和试听直链。卸载命令为 `dsh plugin --profile desktop remove dsh-plugin-miliastra-sfx-search`。
 
@@ -35,7 +35,7 @@ codex plugin add miliastra-sfx-search@miliastra-sfx
 
 ### 独立 Skill
 
-[下载 Skill 压缩包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.4.0/miliastra-sfx-search-skill.zip)，将解压出的 `miliastra-sfx-search` 目录放入 `~/.codex/skills/`，新开会话后可用 `$miliastra-sfx-search` 调用。也可直接复制本仓库 `skills/miliastra-sfx-search` 目录。需要 Node.js，两个包都内置相同的离线索引，不包含音频。在线试听使用 oss.070077.xyz，从 1.3.1 起，索引可独立更新。
+[下载 Skill 压缩包](https://github.com/duduk233/miliastra-sfx-search/releases/download/v1.4.1/miliastra-sfx-search-skill.zip)，将解压出的 `miliastra-sfx-search` 目录放入 `~/.codex/skills/`，新开会话后可用 `$miliastra-sfx-search` 调用。也可直接复制本仓库 `skills/miliastra-sfx-search` 目录。需要 Node.js，两个包都内置相同的离线索引，不包含音频。在线试听使用 oss.070077.xyz，从 1.3.1 起，索引可独立更新。
 
 [给 ugc-tool 维护者的中文标注合并指南](docs/ugc-tool.md)
 

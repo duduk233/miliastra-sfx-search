@@ -15,6 +15,7 @@ export function apply(ctx) {
   });
   const tool = defineTool({
     name: 'miliastra_sfx_search',
+    host: 'independent',
     description:
       description + ' 从自然语言提取少量必需关键词放入 query，偏好放入 prefer。返回编号、时长和试听链接。',
     parameters: {
@@ -51,11 +52,13 @@ export function apply(ctx) {
             durationMs,
             summary,
             ...(syncProfile ? { syncProfile } : {}),
-            preference: args.prefer?.length
-              ? matched.length
-                ? '匹配偏好 · ' + matched.join('、')
-                : '备选 · 未命中偏好'
-              : undefined,
+            ...(args.prefer?.length
+              ? {
+                  preference: matched.length
+                    ? '匹配偏好 · ' + matched.join('、')
+                    : '备选 · 未命中偏好',
+                }
+              : {}),
           })),
         };
       },

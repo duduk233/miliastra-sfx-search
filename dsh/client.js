@@ -6,16 +6,9 @@ window.__ModuleLoader__.load({
       h = React.createElement;
     const kind = 'miliastra-sfx-results';
     let active;
-    function snapshot(event) {
-      const { turn, meta } = event?.data ?? {};
-      if (
-        event?.type !== 'tool/result' ||
-        !Number.isSafeInteger(turn) ||
-        turn < 0 ||
-        !Array.isArray(meta?.miliastraSfx)
-      )
-        return null;
-      const items = meta.miliastraSfx
+    function validItems(raw) {
+      if (!Array.isArray(raw)) return null;
+      const items = raw
         .filter(
           (s) =>
             typeof s?.id === 'string' &&
@@ -25,7 +18,45 @@ window.__ModuleLoader__.load({
             Number.isFinite(s.durationMs)
         )
         .slice(0, 20);
-      return items.length ? { turn, items } : null;
+      return items.length ? items : null;
+    }
+    function snapshot(event) {
+      const { turn, meta, message } = event?.data ?? {};
+      if (
+        event?.type !== 'tool/result' ||
+        (event.surfaceOp !== undefined && event.surfaceOp !== 'append') ||
+        message?.isError === true ||
+        !Number.isSafeInteger(turn) ||
+        turn < 0
+      )
+        return null;
+      const items = validItems(meta?.miliastraSfx);
+      return items ? { turn, items } : null;
+    }
+    function selectTurnRaw(chat, turnNumber) {
+      if (!Number.isSafeInteger(turnNumber) || turnNumber < 0) return null;
+      const keys = chat?.locations?.getTurn?.(turnNumber);
+      if (!Array.isArray(keys) || !keys.length) return null;
+      let bestSeq = -Infinity,
+        best = null;
+      const walk = (block) => {
+        if (!block || typeof block !== 'object') return;
+        if (block.kind === 'tool-result' && !block.isError && validItems(block.meta?.miliastraSfx)) {
+          const seq = Number.isFinite(block.seq) ? block.seq : 0;
+          if (seq >= bestSeq) {
+            bestSeq = seq;
+            best = block.meta.miliastraSfx;
+          }
+        }
+        if (Array.isArray(block.subCalls)) {
+          for (const sub of block.subCalls) walk(sub);
+        }
+      };
+      for (const key of keys) {
+        const node = chat?.nodes?.get?.(key);
+        if (node?.kind === 'tool-call') walk(node.data?.root);
+      }
+      return best;
     }
     const events = {
       kind,
@@ -107,8 +138,10 @@ window.__ModuleLoader__.load({
         })
       );
     }
-    function Tail({ turn }) {
-      const items = turn?.data?.get(kind);
+    function Tail({ turn, useChat }) {
+      const chatRaw =
+        typeof useChat === 'function' ? useChat((chat) => selectTurnRaw(chat, turn?.turn)) : null;
+      const items = validItems(chatRaw) ?? turn?.data?.get(kind);
       if (turn?.end === undefined || !items?.length) return null;
       return h(
         'section',
